@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+{% block title %}Home · SMART
+<script>
+function setupGalleryPicker(inputId, previewId) {
+ const input = document.getElementById(inputId);
+ const preview = document.getElementById(previewId);
+ if (!input || !preview) return;
+
+ let oldUrl = null;
+ input.addEventListener("change", () => {
+   preview.replaceChildren();
+   if (oldUrl) URL.revokeObjectURL(oldUrl);
+   oldUrl = null;
+
+   const file = input.files && input.files[0];
+   if (!file) return;
+
+   oldUrl = URL.createObjectURL(file);
+   const media = document.createElement(
+     file.type.startsWith("video/") ? "video" : "img"
+   );
+   media.src = oldUrl;
+   media.className = "gallery-preview";
+   if (media.tagName === "VIDEO") {
+     media.controls = true;
+     media.playsInline = true;
+   }
+   preview.appendChild(media);
+
+   const name = document.createElement("p");
+   name.className = "muted";
+   name.textContent = file.name;
+   preview.appendChild(name);
+ });
+}
+setupGalleryPicker("story-media", "story-preview");
+setupGalleryPicker("post-media", "post-preview");
+</script>
+\n{% endblock %}
+{% block content %}
+
+<style>
+.stories-panel{padding:15px 10px}
+.stories-title{padding:0 7px}
+.story-list{
+ display:flex;
+ gap:15px;
+ overflow-x:auto;
+ padding:12px 7px;
+}
+.story-item{
+ flex:0 0 76px;
+ width:76px;
+ text-align:center;
+}
+.story-ring{
+ width:70px;
+ height:70px;
+ border-radius:50%;
+ padding:3px;
+ border:3px solid transparent;
+ background:linear-gradient(#12121d,#12121d) padding-box,linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5) border-box;
+ margin:auto auto 6px;
+}
+.story-ring img,.story-ring video{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border-radius:50%;
+}
+.story-name{
+ display:block;
+ font-size:12px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.story-add{
+ display:grid;
+ place-items:center;
+ width:70px;
+ height:70px;
+ border-radius:50%;
+ border:2px solid #55556b;
+ font-size:30px;
+ color:#70a5ff;
+ margin:auto auto 6px;
+}
+.create-heading{font-size:17px;margin-bottom:12px}
+.post-card{padding:0;overflow:hidden;background:#12121d;border:1px solid #29293a;border-radius:14px;margin-bottom:20px}
+.post-header{padding:14px 15px;border-bottom:1px solid #29293a}
+.post-avatar{overflow:hidden;
+ width:43px;
+ height:43px;
+ border-radius:50%;
+ background:#24243a;
+ color:#70a5ff;
+ display:grid;
+ place-items:center;
+ font-size:18px;
+ font-weight:800;
+ flex-shrink:0;
+ border:2px solid #e7e7e7;
+}
+.post-media{
+ width:100%;
+ display:block;
+ max-height:600px;
+ object-fit:contain;
+ background:#080812;
+}
+.post-body{padding:2px 15px;color:#f5f5fa;line-height:1.5}
+.post-actions{border-top:1px solid #29293a;
+ padding:10px 15px 14px;
+ display:flex;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+.action-button{
+ background:#252538;
+ color:#f5f5fa;
+ border-radius:20px;
+}
+.like-button{color:#ff5b91;background:#252538}
+.post-time{font-size:11px;color:#a1a1b5}
+.gallery-picker{
+ display:block;
+ position:relative;
+ margin:12px 0;
+ padding:14px;
+ border:1px dashed #55556b;
+ border-radius:12px;
+ text-align:center;
+ color:#70a5ff;
+ background:#171727;
+ cursor:pointer;
+ font-weight:700;
+}
+.gallery-picker input{
+ position:absolute;
+ width:1px;
+ height:1px;
+ opacity:0;
+}
+.gallery-preview{
+ display:block;
+ max-width:100%;
+ max-height:260px;
+ object-fit:contain;
+ margin:10px auto;
+ border-radius:12px;
+}
+.gallery-preview[hidden]{display:none}
+
+
+.music-picker{
+ margin:14px 0;
+ padding:14px;
+ border:1px solid #393951;
+ border-radius:12px;
+ background:#171727;
+}
+.music-picker h3{
+ margin:0 0 10px;
+ font-size:15px;
+}
+.music-picker input[type="search"]{
+ width:100%;
+ box-sizing:border-box;
+ margin:8px 0;
+ padding:12px;
+ border-radius:9px;
+ border:1px solid #45455d;
+ background:#10101b;
+ color:white;
+}
+.music-result{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ padding:10px;
+ border-bottom:1px solid #393951;
+}
+.music-result button{
+ flex-shrink:0;
+}
+
+</style>
+
+<section class="panel stories-panel">
+ <h2 class="stories-title">Stories</h2>
+
+ <div class="story-list">
+  <div class="story-item">
+   <a href="/story">
+    <div class="story-add">+</div>
+   </a>
+   <span class="story-name">Add story</span>
+  </div>
+
+  {% for s in stories %}
+  <a class="story-item" href="/story/view/{{s.id}}">
+   <div class="story-ring">
+    {% if s.media.rsplit('.',1)[-1].lower() in ['mp4','webm'] %}
+    <video src="/static/uploads/{{s.media}}" muted playsinline></video>
+    {% else %}
+    <img src="/static/uploads/{{s.media}}" alt="Story">
+    {% endif %}
+   </div>
+   <span class="story-name">@{{s.username}}{% if s.verified %} <span class="badge" aria-label="Verified">✓</span>{% endif %}</span>
+  </a>
+  {% endfor %}
+ </div>
+
+ <form action="/story" method="post" enctype="multipart/form-data">
+  <div class="music-picker">
+   <h3>♫ Add music to your story</h3>
+   <input type="search" id="story-music-search" placeholder="Search songs or artists">
+   <button type="button" onclick="searchSmartMusic('story')">Search music</button>
+   <div id="story-music-results"></div>
+   <input type="hidden" name="music_id" id="story-music-id">
+   <input type="hidden" name="music_title" id="story-music-title">
+   <input type="hidden" name="music_artist" id="story-music-artist">
+   <p id="story-music-selected" class="muted">No song selected</p>
+  </div>
+  <label class="gallery-picker">
+   ＋ Choose story photo or video from gallery
+   <input type="file" id="story-media" name="media" accept="image/*,video/*" required>
+  </label>
+  <div id="story-preview"></div>
+  <button class="secondary" type="submit">Share story</button>
+ </form>
+</section>
+
+<section class="panel">
+ <h2 class="create-heading">Create a post</h2>
+ <form action="/post" method="post" enctype="multipart/form-data">
+  <div class="music-picker">
+   <h3>♫ Add music to your post</h3>
+   <input type="search" id="post-music-search" placeholder="Search songs or artists">
+   <button type="button" onclick="searchSmartMusic('post')">Search music</button>
+   <div id="post-music-results"></div>
+   <input type="hidden" name="music_id" id="post-music-id">
+   <input type="hidden" name="music_title" id="post-music-title">
+   <input type="hidden" name="music_artist" id="post-music-artist">
+   <p id="post-music-selected" class="muted">No song selected</p>
+  </div>
+  <textarea name="body" maxlength="2000" placeholder="What's happening?"></textarea>
+  <label class="gallery-picker">
+   ＋ Choose post photo or video from gallery
+   <input type="file" id="post-media" name="media" accept="image/*,video/*">
+  </label>
+  <div id="post-preview"></div>
+  <button type="submit">Share post</button>
+ </form>
+</section>
+
+{% for p in posts %}
+<article class="post post-card">
+
+ <div class="row post-header">
+  <div class="post-avatar">{% if p.profile_photo %}<img src="{{ url_for('static', filename='uploads/' ~ p.profile_photo) }}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%">{% else %}{{ p.username[0]|upper }}{% endif %}</div>
+  <div>
+   <a href="/profile/{{p.username}}"><b>@{{p.username}}</b></a>
+   {% if p.verified %}<span class="badge">✓</span>{% endif %}
+   <br>
+   <span class="post-time">{{p.created_at[:16].replace('T',' ')}} UTC</span>
+  </div>
+ </div>
+
+ {% if p.body %}
+ <div class="post-body">
+  <p style="white-space:pre-wrap">{{p.body}}</p>
+ </div>
+ {% endif %}
+
+ {% if p.media %}
+  {% if p.media.rsplit('.',1)[-1].lower() in ['mp4','webm'] %}
+  <video class="post-media" controls playsinline src="/static/uploads/{{p.media}}"></video>
+  {% else %}
+  <img class="post-media" src="/static/uploads/{{p.media}}" alt="Post media">
+  {% endif %}
+ {% endif %}
+
+ <div class="post-actions">
+  <form class="inline" action="/like/{{p.id}}" method="post">
+   <button class="action-button like-button" type="submit">
+    {{'♥ Liked' if p.liked else '♡ Like'}} · {{p.likes}}
+   </button>
+  </form>
+
+  <a class="btn secondary" href="/comments/{{p.id}}">💬 Comments</a>
+
+  <form class="inline" action="/report/{{p.id}}" method="post">
+   <input type="hidden" name="reason" value="Please review this post">
+   <button class="secondary" type="submit">Report</button>
+  </form>
+ </div>
+
+</article>
+{% else %}
+<div class="panel">
+ <h3>Welcome to SMART! 🤍</h3>
+ <p class="muted">No posts yet. Be the first to share something.</p>
+</div>
+{% endfor %}
+
+
+<script>
+function setupGalleryPicker(inputId, previewId) {
+ const input = document.getElementById(inputId);
+ const preview = document.getElementById(previewId);
+ if (!input || !preview) return;
+
+ let oldUrl = null;
+ input.addEventListener("change", () => {
+   preview.replaceChildren();
+   if (oldUrl) URL.revokeObjectURL(oldUrl);
+   oldUrl = null;
+
+   const file = input.files && input.files[0];
+   if (!file) return;
+
+   oldUrl = URL.createObjectURL(file);
+   const media = document.createElement(
+     file.type.startsWith("video/") ? "video" : "img"
+   );
+   media.src = oldUrl;
+   media.className = "gallery-preview";
+   if (media.tagName === "VIDEO") {
+     media.controls = true;
+     media.playsInline = true;
+   }
+   preview.appendChild(media);
+
+   const name = document.createElement("p");
+   name.className = "muted";
+   name.textContent = file.name;
+   preview.appendChild(name);
+ });
+}
+setupGalleryPicker("story-media", "story-preview");
+setupGalleryPicker("post-media", "post-preview");
+</script>
+\n{% endblock %}

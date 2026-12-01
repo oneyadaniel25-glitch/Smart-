@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}@{{person.username}} · SMART{% endblock %}
+{% block content %}
+{% if me == person.id %}
+<p><a class="btn secondary" href="{{ url_for('edit_profile') }}">Edit profile</a></p>
+{% endif %}
+
+<style>
+.profile-top{
+ display:flex;
+ align-items:center;
+ gap:28px;
+ padding:22px 12px;
+}
+.profile-avatar{
+ width:112px;
+ height:112px;
+ flex-shrink:0;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ background:#eaf1ff;
+ color:#2878e8;
+ border:3px solid #e5e5e5;
+ font-size:42px;
+ font-weight:850;
+}
+.profile-info{flex:1;min-width:0}
+.profile-name{
+ font-size:22px;
+ font-weight:750;
+ overflow-wrap:anywhere;
+}
+.profile-stats{
+ display:flex;
+ gap:22px;
+ margin:17px 0;
+}
+.profile-stats div{text-align:center}
+.profile-stats b{display:block;font-size:18px}
+.profile-stats span{font-size:12px;color:#777}
+.profile-actions{display:flex;gap:9px;flex-wrap:wrap}
+.profile-actions form{margin:0}
+.profile-bio{padding:0 12px 18px}
+.profile-tabs{
+ border-top:1px solid #e9e9e9;
+ display:flex;
+ justify-content:center;
+ padding:13px;
+ font-weight:700;
+}
+.profile-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:3px;
+}
+.profile-tile{
+ position:relative;
+ aspect-ratio:1;
+ overflow:hidden;
+ background:#f1f1f1;
+ display:grid;
+ place-items:center;
+}
+.profile-tile img,.profile-tile video{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.profile-tile-text{
+ padding:9px;
+ font-size:12px;
+ overflow:hidden;
+}
+@media(max-width:480px){
+ .profile-top{gap:15px;padding:18px 5px}
+ .profile-avatar{width:88px;height:88px;font-size:34px}
+ .profile-name{font-size:18px}
+ .profile-stats{gap:13px}
+ .profile-stats b{font-size:16px}
+ .profile-stats span{font-size:11px}
+}
+</style>
+
+<section class="panel">
+
+ <div class="profile-top">
+  <div class="profile-avatar">{% if person.profile_photo %}<img src="{{ url_for('static', filename='uploads/' ~ person.profile_photo) }}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%">{% else %}{{ person.username[0]|upper }}{% endif %}</div>
+
+  <div class="profile-info">
+   <div class="profile-name">
+    @{{person.username}}
+    {% if person.verified %}
+    <span class="badge">✓</span>
+    {% endif %}
+   </div>
+
+   <div class="profile-stats">
+    <div><b>{{posts|length}}</b><span>Posts</span></div>
+    <div><b>{{followers}}</b><span>Followers</span></div>
+    <div><b>{{following}}</b><span>Following</span></div>
+   </div>
+
+   {% if person.id != me %}
+   <div class="profile-actions">
+    <a class="btn secondary" href="{{url_for('conversation',other_id=person.id)}}">Message</a>
+
+    {% if is_following %}
+    <form action="/unfollow/{{person.id}}" method="post">
+     <button class="secondary">Following</button>
+    </form>
+    {% else %}
+    <form action="/follow/{{person.id}}" method="post">
+     <button>Follow</button>
+    </form>
+    {% endif %}
+   </div>
+   {% endif %}
+  </div>
+ </div>
+
+ <div class="profile-bio">
+  <b>@{{person.username}}</b>
+  <p>{{person.bio or 'Welcome to my SMART profile!'}}</p>
+ </div>
+
+</section>
+
+<div class="profile-tabs">▦ POSTS</div>
+
+<div class="profile-grid">
+ {% for p in posts %}
+ <div class="profile-tile">
+
+  {% if p.media %}
+   {% if p.media.rsplit('.',1)[-1].lower() in ['mp4','webm'] %}
+   <video muted playsinline controls src="/static/uploads/{{p.media}}"></video>
+   {% else %}
+   <img src="/static/uploads/{{p.media}}" alt="Post">
+   {% endif %}
+  {% elif p.body %}
+   <div class="profile-tile-text">{{p.body}}</div>
+  {% endif %}
+
+ </div>
+ {% else %}
+ <div class="panel" style="grid-column:1/-1;text-align:center">
+  <h3>No posts yet</h3>
+  <p class="muted">Your posts will appear here.</p>
+ </div>
+ {% endfor %}
+</div>
+
+{% endblock %}

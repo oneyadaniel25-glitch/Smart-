@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Log in' }} · SMART{% endblock %}
+{% block content %}
+<section class="panel">
+<h2>{{ 'Create your SMART account' if mode == 'register' else 'Welcome back' }}</h2>
+<form method="post">
+  <label>{{ 'Username' if mode == 'register' else 'Username, email or phone' }}</label>
+  <input name="username" value="{{ request.args.get('username', '') if mode == 'login' else '' }}" required minlength="3" maxlength="254"
+         autocomplete="username"
+         placeholder="{{ 'your_username' if mode == 'register' else 'Username, email or phone number' }}">
+  <label>Password</label>
+  <div class="password-wrap">
+    <input id="login-password" type="password" name="password" required
+           minlength="10"
+           autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
+           placeholder="At least 10 characters">
+    <button type="button" class="secondary toggle-password"
+            onclick="togglePassword('login-password',this)">Show</button>
+  </div>
+  <button>{{ 'Create account' if mode == 'register' else 'Log in' }}</button>
+</form>
+<p class="muted">
+{% if mode == 'register' %}
+Already registered? <a href="/login">Log in</a>
+{% else %}
+New to SMART? <a href="/register">Create an account</a>
+{% endif %}
+</p>
+</section>
+<style>
+.password-wrap{display:flex;gap:7px;align-items:center}
+.password-wrap input{flex:1;min-width:0}
+.toggle-password{margin:6px 0 12px}
+</style>
+<script>
+function togglePassword(id,button){
+ const field=document.getElementById(id);
+ if(!field)return;
+ field.type=field.type==="password"?"text":"password";
+ button.textContent=field.type==="password"?"Show":"Hide";
+}
+</script>
+{% endblock %}

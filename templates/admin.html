@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}SMART Admin{% endblock %}
+{% block content %}
+<h2>SMART Admin</h2>
+
+<section class="panel">
+  <h3>Set @smart_official password</h3>
+  <p class="muted">Choose a new password of at least 10 characters.</p>
+  <form action="{{ url_for('admin_official_password') }}" method="post">
+    <label>New password</label>
+    <input type="password" name="password" minlength="10" required autocomplete="new-password">
+    <label>Confirm password</label>
+    <input type="password" name="confirm_password" minlength="10" required autocomplete="new-password">
+    <button type="submit">Save official password</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h3>Accounts</h3>
+  {% for u in users %}
+  <div class="row" style="justify-content:space-between;border-bottom:1px solid #ddd;padding:10px 0">
+    <span>@{{u.username}}{% if u.verified %} <span class="badge" aria-label="Verified">✓</span>{% endif %} · {{u.followers}} followers</span>
+    <form action="/admin/verify/{{u.id}}" method="post">
+      <button class="secondary">{{'Remove tick' if u.verified else 'Grant tick'}}</button>
+    </form>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <h3>Open reports</h3>
+  {% for r in reports %}
+  <p>Report #{{r.id}} by @{{r.reporter}}: {{r.reason}}
+    <form class="inline" action="/admin/report/{{r.id}}/close" method="post">
+      <button class="secondary">Close</button>
+    </form>
+  </p>
+  {% else %}
+  <p class="muted">No open reports.</p>
+  {% endfor %}
+</section>
+{% endblock %}

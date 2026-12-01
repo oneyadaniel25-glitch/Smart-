@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Messages · SMART{% endblock %}{% block content %}
+<h1>Messages</h1><div class="panel">{% if people %}{% for p in people %}<div class="person"><a href="{{url_for('conversation',other_id=p.id)}}"><b>@{{p.username}}{% if p.verified %} <span class="badge" aria-label="Verified">✓</span>{% endif %}</b></a><p class="muted">{{p.last_message}}</p></div>{% endfor %}{% else %}<p class="muted">Your conversations will appear here when you message someone.</p>{% endif %}</div>{% endblock %}

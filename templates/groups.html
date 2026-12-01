@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Groups · SMART{% endblock %}
+{% block content %}
+<h2>Your groups</h2>
+<form method="post" action="{{ url_for('create_group') }}" class="panel">
+<label>Create a group</label>
+<input name="name" maxlength="60" minlength="2" required placeholder="Group name">
+<button type="submit">Create group</button>
+</form>
+<div class="panel">
+{% for g in groups %}
+<div class="person">
+<a href="{{ url_for('group_chat', group_id=g.id) }}"><b>{{ g.name }}</b></a>
+<p class="muted">{{ g.last_message or 'No messages yet' }}</p>
+</div>
+{% else %}
+<p class="muted">You haven't joined any groups yet.</p>
+{% endfor %}
+</div>
+<a class="btn secondary" href="{{ url_for('inbox') }}">Private inbox</a>
+{% endblock %}

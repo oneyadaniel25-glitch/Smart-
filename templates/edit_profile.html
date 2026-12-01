@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Edit profile · SMART{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:520px;margin:auto">
+  <h1>Edit profile</h1>
+  {% if person.profile_photo %}
+    <img src="{{ url_for('static', filename='uploads/' ~ person.profile_photo) }}"
+         alt="Current profile photo"
+         style="width:100px;height:100px;border-radius:50%;object-fit:cover">
+  {% endif %}
+  <form method="post" enctype="multipart/form-data">
+    <label>Profile photo</label>
+    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+    <p class="muted">Choose a JPG, PNG or WEBP image.</p>
+    <label>Bio</label>
+    <textarea name="bio" maxlength="300" rows="4">{{ person.bio }}</textarea>
+    <button type="submit">Save profile</button>
+    <a class="btn secondary" href="{{ url_for('profile', username=person.username) }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Account Center · SMART{% endblock %}
+{% block content %}
+<section class="panel">
+<h2>Account Center</h2>
+<p class="muted">Manage your SMART account details and security.</p>
+<p><strong>Username:</strong> @{{ person.username }}</p>
+
+{% if not is_owner %}
+<h3>Contact details</h3>
+<form method="post">
+  <input type="hidden" name="action" value="contact">
+  <label>Email address (optional)</label>
+  <input type="email" name="email" value="{{ person.email or '' }}" placeholder="you@example.com">
+  <label>Phone number (optional)</label>
+  <input type="tel" name="phone" value="{{ person.phone or '' }}" placeholder="+254712345678">
+  <button>Save contact details</button>
+</form>
+{% else %}
+<p class="muted">Your owner account uses username and password login. No email or phone is required.</p>
+{% endif %}
+</section>
+
+<section class="panel">
+<h3>Change password</h3>
+<form method="post">
+  <input type="hidden" name="action" value="password">
+  <label>Current password</label>
+  <div class="password-wrap"><input id="current-password" type="password" name="current_password" required autocomplete="current-password"><button type="button" class="secondary toggle-password" onclick="togglePassword('current-password',this)">Show</button></div>
+  <label>New password</label>
+  <div class="password-wrap"><input id="new-password" type="password" name="new_password" required minlength="10" autocomplete="new-password"><button type="button" class="secondary toggle-password" onclick="togglePassword('new-password',this)">Show</button></div>
+  <label>Confirm new password</label>
+  <div class="password-wrap"><input id="confirm-password" type="password" name="confirm_password" required minlength="10" autocomplete="new-password"><button type="button" class="secondary toggle-password" onclick="togglePassword('confirm-password',this)">Show</button></div>
+  <button>Update password</button>
+</form>
+</section>
+
+<section class="panel" id="saved-accounts">
+<h3>Accounts on this device</h3>
+<p class="muted">Saved usernames on this browser. Passwords are never saved.</p>
+<div class="saved-accounts-list"></div>
+<p class="muted saved-accounts-empty">No saved accounts yet.</p>
+<a href="/switch-accounts">Open account switcher</a>
+</section>
+
+<section class="panel">
+<h3>Recent sign-ins</h3>
+<p class="muted">This shows recent successful logins, not a list of currently active devices.</p>
+{% if history %}
+{% for item in history %}
+<div class="person">
+  <strong>{{ item.signed_in_at }}</strong>
+  <p class="muted">{{ item.device or 'Device details unavailable' }}</p>
+</div>
+{% endfor %}
+{% else %}
+<p class="muted">No sign-in history yet. New successful logins will appear here.</p>
+{% endif %}
+</section>
+<style>
+.password-wrap{display:flex;gap:7px;align-items:center}
+.password-wrap input{flex:1;min-width:0}
+.toggle-password{margin:6px 0 12px}
+</style>
+<script>
+function togglePassword(id,button){
+ const field=document.getElementById(id);
+ if(!field)return;
+ field.type=field.type==="password"?"text":"password";
+ button.textContent=field.type==="password"?"Show":"Hide";
+}
+</script>
+{% endblock %}

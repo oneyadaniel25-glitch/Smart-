@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Notifications · SMART{% endblock %}{% block content %}
+<h1>Notifications</h1><div class="panel">{% for n in notifications %}<div class="person"><b>{% if n.actor_name %}@{{n.actor_name}}{% if n.actor_verified %} <span class="badge" aria-label="Verified">✓</span>{% endif %}{% else %}SMART{% endif %}</b> {{n.detail}} <small>· {{n.created_at[:16].replace('T',' ')}} UTC</small></div>{% else %}<p class="muted">No notifications yet.</p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,27 @@
+__pycache__/
+*.pyc
+*.db
+*.db-*
+*.backup
+*.bak
+*.env
+.env
+venv/
+.git/
+uploads/
+static/uploads/
+*.before_*
+*.chat*
+*backup*.py
+
+# Old backups and temporary scripts
+*.backup
+*.before_*
+*.old*
+*.instagram-backup
+*.chat*
+*-old.*
+*_backup.py
+add_*.py
+update_*.py
+install_*.py

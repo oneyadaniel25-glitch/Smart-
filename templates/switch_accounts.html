@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Switch accounts · SMART{% endblock %}
+{% block content %}
+<section class="panel" id="saved-accounts">
+<h2>Switch accounts</h2>
+<p class="muted">Choose a saved username. SMART will ask for its password before switching.</p>
+<div class="saved-accounts-list"></div>
+<p class="muted saved-accounts-empty">No saved accounts on this device yet.</p>
+<p><a href="/login">Log in to another account</a></p>
+<p><a href="/register">Create a new account</a></p>
+</section>
+{% endblock %}
