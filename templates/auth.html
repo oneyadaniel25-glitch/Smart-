@@ -1,43 +1,194 @@
 {% extends "base.html" %}
-{% block title %}{{ 'Create account' if mode == 'register' else 'Log in' }} · SMART{% endblock %}
+{% block title %}SMART APP · {{ 'Register' if mode == 'register' else 'Login' }}{% endblock %}
+
 {% block content %}
-<section class="panel">
-<h2>{{ 'Create your SMART account' if mode == 'register' else 'Welcome back' }}</h2>
-<form method="post">
-  <label>{{ 'Username' if mode == 'register' else 'Username, email or phone' }}</label>
-  <input name="username" value="{{ request.args.get('username', '') if mode == 'login' else '' }}" required minlength="3" maxlength="254"
-         autocomplete="username"
-         placeholder="{{ 'your_username' if mode == 'register' else 'Username, email or phone number' }}">
-  <label>Password</label>
-  <div class="password-wrap">
-    <input id="login-password" type="password" name="password" required
-           minlength="10"
-           autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
-           placeholder="At least 10 characters">
-    <button type="button" class="secondary toggle-password"
-            onclick="togglePassword('login-password',this)">Show</button>
+<div class="smart-auth">
+  <div class="city-overlay"></div>
+
+  <div class="auth-content">
+    <div class="smart-logo">SMART<span>.</span></div>
+    <div class="smart-tagline">DREAM • CONNECT • GROW</div>
+
+    <div class="auth-card">
+      <h1>{{ 'Join SMART' if mode == 'register' else 'Welcome Back' }}</h1>
+      <p class="auth-subtitle">
+        {{ 'Create your account and join the community.' if mode == 'register' else 'Your world. Your people. Your SMART.' }}
+      </p>
+
+      <form method="post">
+        <label>{{ 'Username' if mode == 'register' else 'Username, email or phone' }}</label>
+        <input name="username"
+               value="{{ request.args.get('username', '') if mode == 'login' else '' }}"
+               required minlength="3" maxlength="254"
+               autocomplete="username"
+               placeholder="{{ 'Choose a username' if mode == 'register' else 'Enter your username or email' }}">
+
+        <label>Password</label>
+        <div class="password-wrap">
+          <input id="login-password" type="password" name="password"
+                 required minlength="10"
+                 autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
+                 placeholder="Enter your password">
+          <button type="button" class="show-btn"
+                  onclick="togglePassword('login-password',this)">Show</button>
+        </div>
+
+        <button class="login-btn" type="submit">
+          {{ 'CREATE ACCOUNT' if mode == 'register' else 'LOG IN' }}
+          <span>→</span>
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        {% if mode == 'register' %}
+          Already have an account? <a href="/login">Log in</a>
+        {% else %}
+          New to SMART? <a href="/register">Create account</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="auth-footer">CONNECT WITH THE WORLD · SMART APP</div>
   </div>
-  <button>{{ 'Create account' if mode == 'register' else 'Log in' }}</button>
-</form>
-<p class="muted">
-{% if mode == 'register' %}
-Already registered? <a href="/login">Log in</a>
-{% else %}
-New to SMART? <a href="/register">Create an account</a>
-{% endif %}
-</p>
-</section>
+</div>
+
 <style>
-.password-wrap{display:flex;gap:7px;align-items:center}
-.password-wrap input{flex:1;min-width:0}
-.toggle-password{margin:6px 0 12px}
+.smart-auth {
+  position:relative;
+  width:100%;
+  min-height:calc(100vh - 100px);
+  margin:-24px auto 0;
+  padding:45px 15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border-radius:18px;
+  background:
+    linear-gradient(to bottom,rgba(3,8,25,.25),rgba(3,8,25,.92)),
+    url("https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=85")
+    center/cover no-repeat;
+}
+.city-overlay {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,rgba(0,20,55,.4),rgba(0,0,0,.45));
+}
+.auth-content {
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:390px;
+  text-align:center;
+}
+.smart-logo {
+  font-size:55px;
+  font-weight:1000;
+  letter-spacing:5px;
+  color:white;
+  text-shadow:0 4px 25px #1685ff;
+}
+.smart-logo span {color:#2995ff}
+.smart-tagline {
+  color:#b9d9ff;
+  font-size:11px;
+  letter-spacing:4px;
+  margin:0 0 30px;
+  font-weight:800;
+}
+.auth-card {
+  background:rgba(8,15,32,.88);
+  border:1px solid rgba(120,175,255,.35);
+  backdrop-filter:blur(18px);
+  padding:27px 22px;
+  border-radius:20px;
+  box-shadow:0 15px 55px rgba(0,0,0,.5);
+  text-align:left;
+}
+.auth-card h1 {
+  font-size:27px;
+  margin:0 0 5px;
+  color:white;
+}
+.auth-subtitle {
+  color:#aebed5;
+  font-size:13px;
+  margin:0 0 25px;
+}
+.auth-card label {
+  display:block;
+  color:#d9e7ff;
+  font-size:13px;
+  font-weight:700;
+}
+.auth-card input {
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(150,185,235,.28);
+  border-radius:10px;
+  color:white;
+  padding:14px;
+  margin:8px 0 17px;
+}
+.auth-card input:focus {
+  outline:none;
+  border-color:#2995ff;
+  box-shadow:0 0 12px rgba(41,149,255,.3);
+}
+.password-wrap {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.password-wrap input {flex:1;min-width:0}
+.show-btn {
+  background:#263a59;
+  padding:11px;
+  margin-bottom:9px;
+}
+.login-btn {
+  width:100%;
+  padding:15px;
+  border-radius:11px;
+  background:linear-gradient(100deg,#087cff,#35b8ff);
+  box-shadow:0 5px 22px rgba(0,125,255,.3);
+  font-weight:900;
+  letter-spacing:1px;
+}
+.login-btn span {float:right;font-size:18px}
+.auth-switch {
+  color:#c2cce0;
+  text-align:center;
+  font-size:13px;
+  margin-top:23px;
+}
+.auth-switch a {
+  color:#43adff;
+  font-weight:900;
+}
+.auth-footer {
+  color:#b7cce9;
+  font-size:10px;
+  letter-spacing:2px;
+  margin-top:27px;
+}
+@media(max-width:480px) {
+  .smart-auth {
+    min-height:calc(100vh - 75px);
+    margin:-24px -14px 0;
+    width:calc(100% + 28px);
+    border-radius:0;
+    padding:35px 18px;
+  }
+  .smart-logo {font-size:48px}
+}
 </style>
+
 <script>
-function togglePassword(id,button){
- const field=document.getElementById(id);
- if(!field)return;
- field.type=field.type==="password"?"text":"password";
- button.textContent=field.type==="password"?"Show":"Hide";
+function togglePassword(id,button) {
+  const field=document.getElementById(id);
+  if(!field)return;
+  field.type=field.type==="password"?"text":"password";
+  button.textContent=field.type==="password"?"Show":"Hide";
 }
 </script>
 {% endblock %}
