@@ -1,1 +1,44 @@
-{% extends "base.html" %}{% block content %}<h2>Discover people</h2>{% for p in people %}<section class="person"><div class="row"><div class="avatar">{{p.username[0]|upper}}</div><div style="flex:1"><a href="/profile/{{p.username}}"><b>@{{p.username}}</b></a> {% if p.verified %}<span class="badge">✓</span>{% endif %}<br><small>{{p.followers}} followers</small><p class="muted">{{p.bio}}</p></div>{% if not p.following %}<form action="/follow/{{p.id}}" method="post"><button>Follow</button></form>{% else %}<form action="/unfollow/{{p.id}}" method="post"><button class="secondary">Following</button></form>{% endif %}</div></section>{% endfor %}{% endblock %}
+{% extends "base.html" %}
+{% block title %}Search · SMART{% endblock %}
+{% block content %}
+<style>
+.search-head{margin:8px 0 18px}.search-box{display:flex;gap:8px;align-items:center}
+.search-box input{margin:0;min-width:0}.search-box button{white-space:nowrap}
+.member-row{display:flex;align-items:center;gap:12px}
+.member-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;
+ display:grid;place-items:center;background:linear-gradient(135deg,#087cff,#753bff);color:white;font-weight:800}
+.member-avatar img{width:100%;height:100%;object-fit:cover}
+.member-info{flex:1;min-width:0}.member-info p{margin:4px 0 0;overflow-wrap:anywhere}
+.member-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+</style>
+<section class="panel search-head">
+ <h2>Find your people</h2><p class="muted">Search SMART members by username or bio.</p>
+ <form class="search-box" action="{{url_for('explore')}}" method="get">
+  <input type="search" name="q" value="{{query or ''}}" placeholder="Search usernames..." autocomplete="off">
+  <button type="submit">Search</button>
+ </form>
+</section>
+{% if people %}
+ {% for p in people %}
+ <section class="person">
+  <div class="member-row">
+   <div class="member-avatar">{% if p.profile_photo %}<img src="{{url_for('static',filename='uploads/' ~ p.profile_photo)}}" alt="">{% else %}{{p.username[0]|upper}}{% endif %}</div>
+   <div class="member-info"><a href="/profile/{{p.username}}"><b>@{{p.username}}</b></a>
+    {% if p.verified %}<span class="badge">✓</span>{% endif %}
+    <p class="muted">{{p.followers}} followers{% if p.bio %} · {{p.bio}}{% endif %}</p>
+   </div>
+  </div>
+  <div class="member-actions">
+   {% if not p.following %}
+    <form action="/follow/{{p.id}}" method="post"><button type="submit">Follow</button></form>
+   {% else %}
+    <form action="/unfollow/{{p.id}}" method="post"><button class="secondary" type="submit">Following</button></form>
+   {% endif %}
+   <a class="btn secondary" href="{{url_for('conversation',other_id=p.id)}}">Message</a>
+  </div>
+ </section>
+ {% endfor %}
+{% else %}
+ <section class="panel"><p class="muted">{% if query %}No members found for “{{query}}”. Try another username.{% else %}No other members to discover yet.{% endif %}</p></section>
+{% endif %}
+{% endblock %}

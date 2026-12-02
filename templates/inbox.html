@@ -1,2 +1,49 @@
-{% extends "base.html" %}{% block title %}Messages · SMART{% endblock %}{% block content %}
-<h1>Messages</h1><div class="panel">{% if people %}{% for p in people %}<div class="person"><a href="{{url_for('conversation',other_id=p.id)}}"><b>@{{p.username}}{% if p.verified %} <span class="badge" aria-label="Verified">✓</span>{% endif %}</b></a><p class="muted">{{p.last_message}}</p></div>{% endfor %}{% else %}<p class="muted">Your conversations will appear here when you message someone.</p>{% endif %}</div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Messages · SMART{% endblock %}
+{% block content %}
+<style>
+.smart-inbox{max-width:720px;margin:auto;padding:8px 0 90px}
+.inbox-top{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 20px;border-bottom:1px solid #252536;margin-bottom:8px}
+.inbox-top h1{font-size:27px;letter-spacing:-.8px;margin:0}
+.inbox-sub{color:#9292a8;font-size:13px;margin:5px 0 0}
+.new-chat{background:#1877f2;color:#fff;text-decoration:none;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700}
+.message-row{display:flex;align-items:center;gap:13px;padding:14px 10px;border-bottom:1px solid #222232;text-decoration:none;color:inherit;transition:background .15s}
+.message-row:active{background:#171725}
+.message-avatar{width:57px;height:57px;flex:0 0 57px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#1678f5,#7545dc);color:white;font-size:21px;font-weight:800}
+.message-avatar img{width:100%;height:100%;object-fit:cover}
+.message-info{min-width:0;flex:1}
+.message-name{font-size:15px;font-weight:750;display:flex;align-items:center;gap:5px}
+.message-preview{font-size:13px;color:#9999ad;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.message-arrow{color:#77778d;font-size:24px;padding:0 5px}
+.inbox-empty{text-align:center;padding:55px 20px;border:1px solid #29293b;border-radius:20px;margin-top:25px;background:#11111d}
+.empty-icon{font-size:38px;margin-bottom:12px}
+.inbox-empty h3{margin:0 0 8px}
+.inbox-empty p{font-size:13px;color:#9999ad;line-height:1.6;margin:0 0 18px}
+@media(max-width:420px){.inbox-top h1{font-size:24px}.message-avatar{width:52px;height:52px;flex-basis:52px}}
+</style>
+<div class="smart-inbox">
+ <header class="inbox-top">
+  <div><h1>Messages</h1><p class="inbox-sub">Your private conversations</p></div>
+  <a class="new-chat" href="{{url_for('explore')}}">＋ New chat</a>
+ </header>
+ {% if people %}
+  {% for p in people %}
+   <a class="message-row" href="{{url_for('conversation',other_id=p.id)}}">
+    <div class="message-avatar">{% if p.profile_photo %}<img src="{{url_for('static',filename='uploads/' ~ p.profile_photo)}}" alt="">{% else %}{{p.username[0]|upper}}{% endif %}</div>
+    <div class="message-info">
+     <div class="message-name">@{{p.username}}{% if p.verified %}<span class="badge">✓</span>{% endif %}</div>
+     <div class="message-preview">{{p.last_message or "Start chatting"}}</div>
+    </div>
+    <span class="message-arrow">›</span>
+   </a>
+  {% endfor %}
+ {% else %}
+  <section class="inbox-empty">
+   <div class="empty-icon">✉</div>
+   <h3>Your inbox is empty</h3>
+   <p>Find someone in the SMART community and start a private conversation.</p>
+   <a class="new-chat" href="{{url_for('explore')}}">Find people</a>
+  </section>
+ {% endif %}
+</div>
+{% endblock %}

@@ -1,154 +1,97 @@
 {% extends "base.html" %}
-{% block title %}@{{person.username}} · SMART{% endblock %}
+{% block title %}@{{ person.username }} · SMART{% endblock %}
 {% block content %}
-{% if me == person.id %}
-<p><a class="btn secondary" href="{{ url_for('edit_profile') }}">Edit profile</a></p>
-{% endif %}
-
 <style>
-.profile-top{
- display:flex;
- align-items:center;
- gap:28px;
- padding:22px 12px;
-}
-.profile-avatar{
- width:112px;
- height:112px;
- flex-shrink:0;
- border-radius:50%;
- display:grid;
- place-items:center;
- background:#eaf1ff;
- color:#2878e8;
- border:3px solid #e5e5e5;
- font-size:42px;
- font-weight:850;
-}
-.profile-info{flex:1;min-width:0}
-.profile-name{
- font-size:22px;
- font-weight:750;
- overflow-wrap:anywhere;
-}
-.profile-stats{
- display:flex;
- gap:22px;
- margin:17px 0;
-}
-.profile-stats div{text-align:center}
-.profile-stats b{display:block;font-size:18px}
-.profile-stats span{font-size:12px;color:#777}
-.profile-actions{display:flex;gap:9px;flex-wrap:wrap}
-.profile-actions form{margin:0}
-.profile-bio{padding:0 12px 18px}
-.profile-tabs{
- border-top:1px solid #e9e9e9;
- display:flex;
- justify-content:center;
- padding:13px;
- font-weight:700;
-}
-.profile-grid{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:3px;
-}
-.profile-tile{
- position:relative;
- aspect-ratio:1;
- overflow:hidden;
- background:#f1f1f1;
- display:grid;
- place-items:center;
-}
-.profile-tile img,.profile-tile video{
- width:100%;
- height:100%;
- object-fit:cover;
-}
-.profile-tile-text{
- padding:9px;
- font-size:12px;
- overflow:hidden;
-}
-@media(max-width:480px){
- .profile-top{gap:15px;padding:18px 5px}
- .profile-avatar{width:88px;height:88px;font-size:34px}
- .profile-name{font-size:18px}
- .profile-stats{gap:13px}
- .profile-stats b{font-size:16px}
- .profile-stats span{font-size:11px}
-}
+.smart-profile{background:#fff;color:#151522;margin:-12px -12px 0;min-height:85vh;font-family:Arial,sans-serif;overflow:hidden}
+.smart-profile *{box-sizing:border-box}
+.sp-top{height:82px;padding:16px 23px;display:flex;align-items:center;justify-content:space-between}
+.sp-icons{display:flex;align-items:center;gap:19px}
+.sp-icons a{font-size:27px;color:#171722;text-decoration:none}
+.sp-notice{background:#ff315e;color:#fff;border-radius:20px;padding:2px 7px;font-size:12px}
+.sp-main{display:flex;align-items:center;justify-content:space-between;padding:15px 23px 8px;gap:12px}
+.sp-name{font-size:34px;font-weight:500;overflow-wrap:anywhere}
+.sp-handle{font-size:15px;color:#999;margin-top:6px}
+.sp-avatar-wrap{position:relative;flex-shrink:0}
+.sp-avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #f1eaff;background:#eee}
+.sp-fallback{display:grid;place-items:center;font-size:38px;font-weight:bold;color:#fff;background:linear-gradient(135deg,#693cff,#12c8df,#ff3e9d)}
+.sp-add{position:absolute;right:-2px;bottom:-2px;width:38px;height:38px;border-radius:50%;background:#13c9df;border:3px solid white;color:white;text-align:center;font-size:27px;text-decoration:none}
+.sp-stats{display:flex;gap:0;padding:13px 23px 22px;max-width:390px}
+.sp-stat{flex:1}.sp-stat b{display:block;font-size:23px;font-weight:500}.sp-stat span{font-size:15px;color:#888}
+.sp-bio{margin:0 23px 22px;background:#f2f2f5;border-radius:30px;padding:10px 13px;color:#777;font-size:15px;display:inline-block;max-width:calc(100% - 46px);overflow-wrap:anywhere}
+.sp-bio strong{color:#171722}
+.sp-tabs{height:54px;display:flex;justify-content:space-around;border-bottom:1px solid #eee}
+.sp-tab{width:20%;display:grid;place-items:center;font-size:27px;color:#92929d}
+.sp-tab.active{color:#111;border-bottom:3px solid #111}
+.sp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.sp-tile{position:relative;aspect-ratio:3/4;background:linear-gradient(135deg,#e6eaff,#f7eaff);overflow:hidden}
+.sp-tile img,.sp-tile video{width:100%;height:100%;object-fit:cover;display:block}
+.sp-words{padding:9px;font-size:13px;overflow-wrap:anywhere}
+.sp-play{position:absolute;bottom:7px;left:7px;color:white;text-shadow:0 1px 4px #000;font-size:14px}
+.sp-empty{grid-column:1/-1;text-align:center;padding:55px 15px;color:#888}
+@media(min-width:650px){.smart-profile{border-radius:12px}.sp-grid{gap:3px}}
 </style>
 
-<section class="panel">
-
- <div class="profile-top">
-  <div class="profile-avatar">{% if person.profile_photo %}<img src="{{ url_for('static', filename='uploads/' ~ person.profile_photo) }}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%">{% else %}{{ person.username[0]|upper }}{% endif %}</div>
-
-  <div class="profile-info">
-   <div class="profile-name">
-    @{{person.username}}
-    {% if person.verified %}
-    <span class="badge">✓</span>
-    {% endif %}
-   </div>
-
-   <div class="profile-stats">
-    <div><b>{{posts|length}}</b><span>Posts</span></div>
-    <div><b>{{followers}}</b><span>Followers</span></div>
-    <div><b>{{following}}</b><span>Following</span></div>
-   </div>
-
-   {% if person.id != me %}
-   <div class="profile-actions">
-    <a class="btn secondary" href="{{url_for('conversation',other_id=person.id)}}">Message</a>
-
-    {% if is_following %}
-    <form action="/unfollow/{{person.id}}" method="post">
-     <button class="secondary">Following</button>
-    </form>
-    {% else %}
-    <form action="/follow/{{person.id}}" method="post">
-     <button>Follow</button>
-    </form>
-    {% endif %}
-   </div>
-   {% endif %}
+<div class="smart-profile">
+ <div class="sp-top">
+  <div class="sp-icons"><a href="/edit-profile">♢</a></div>
+  <div class="sp-icons">
+   <span style="font-weight:900;color:#087cff">SMART</span>
+   <a href="/notifications">♙<sup class="sp-notice">1</sup></a>
+   <a href="/inbox">☰</a>
   </div>
  </div>
 
- <div class="profile-bio">
-  <b>@{{person.username}}</b>
-  <p>{{person.bio or 'Welcome to my SMART profile!'}}</p>
- </div>
-
-</section>
-
-<div class="profile-tabs">▦ POSTS</div>
-
-<div class="profile-grid">
- {% for p in posts %}
- <div class="profile-tile">
-
-  {% if p.media %}
-   {% if p.media.rsplit('.',1)[-1].lower() in ['mp4','webm'] %}
-   <video muted playsinline controls src="/static/uploads/{{p.media}}"></video>
+ <div class="sp-main">
+  <div>
+   <div class="sp-name">{{ person.username }}⌄</div>
+   <div class="sp-handle">@{{ person.username }}</div>
+  </div>
+  <div class="sp-avatar-wrap">
+   {% if person.profile_photo %}
+    <img class="sp-avatar" src="{{ url_for('static',filename='uploads/' ~ person.profile_photo) }}" alt="Profile photo">
    {% else %}
-   <img src="/static/uploads/{{p.media}}" alt="Post">
+    <div class="sp-avatar sp-fallback">{{ person.username[0]|upper }}</div>
    {% endif %}
-  {% elif p.body %}
-   <div class="profile-tile-text">{{p.body}}</div>
-  {% endif %}
+   {% if person.id == me %}<a class="sp-add" href="/edit-profile">+</a>{% endif %}
+  </div>
+ </div>
 
+ <div class="sp-stats">
+  <div class="sp-stat"><b>{{ following }}</b><span>Following</span></div>
+  <div class="sp-stat"><b>{{ followers }}</b><span>Followers</span></div>
+  <div class="sp-stat"><b>{{ likes_count|default(0) }}</b><span>Likes</span></div>
  </div>
- {% else %}
- <div class="panel" style="grid-column:1/-1;text-align:center">
-  <h3>No posts yet</h3>
-  <p class="muted">Your posts will appear here.</p>
+
+ <div class="sp-bio">
+  {% if person.id == me %}<strong>＋ Add bio</strong> · {% endif %}
+  {{ person.bio or 'My account is all about...' }}
  </div>
- {% endfor %}
+
+ <div class="sp-tabs">
+  <span class="sp-tab active">▦</span>
+  <span class="sp-tab">♙</span>
+  <span class="sp-tab">⇄</span>
+  <span class="sp-tab">♧</span>
+  <span class="sp-tab">♡</span>
+ </div>
+
+ <div class="sp-grid">
+  {% for p in posts %}
+   <div class="sp-tile">
+    {% if p.media %}
+     {% if p.media.rsplit('.',1)[-1].lower() in ['mp4','webm'] %}
+      <video muted playsinline preload="metadata" src="{{ url_for('static',filename='uploads/' ~ p.media) }}"></video>
+      <span class="sp-play">▷</span>
+     {% else %}
+      <img loading="lazy" src="{{ url_for('static',filename='uploads/' ~ p.media) }}" alt="Post">
+     {% endif %}
+    {% else %}
+     <div class="sp-words">{{ p.body }}</div>
+    {% endif %}
+   </div>
+  {% else %}
+   <div class="sp-empty">Your SMART posts will appear here.</div>
+  {% endfor %}
+ </div>
 </div>
-
 {% endblock %}

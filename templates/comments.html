@@ -1,1 +1,21 @@
-{% extends "base.html" %}{% block content %}<section class="panel"><h2>Comments</h2><form method="post" action="/comment/{{post_id}}"><textarea name="body" maxlength="500" required placeholder="Write a comment"></textarea><button>Comment</button></form></section>{% for c in comments %}<section class="person"><b>@{{c.username}}{% if c.verified %} <span class="badge" aria-label="Verified">✓</span>{% endif %}</b><p>{{c.body}}</p><small>{{c.created_at[:16].replace('T',' ')}} UTC</small></section>{% else %}<p class="muted">No comments yet.</p>{% endfor %}{% endblock %}
+{% extends "base.html" %}
+{% block title %}Comments · SMART{% endblock %}
+{% block content %}
+<style>
+.comments-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.comment-card{display:flex;gap:10px;align-items:flex-start}
+.comment-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;
+ background:linear-gradient(135deg,#087cff,#753bff);color:white;font-weight:800}
+.comment-body{flex:1;min-width:0;overflow-wrap:anywhere}.comment-body p{margin:5px 0;white-space:pre-wrap}
+</style>
+<section class="panel"><div class="comments-head"><h2>Comments</h2><a class="btn secondary" href="{{url_for('feed')}}">Back</a></div>
+ <form method="post" action="/comment/{{post_id}}">
+  <textarea name="body" maxlength="500" required placeholder="Add to the conversation..."></textarea>
+  <button type="submit">Post comment</button>
+ </form></section>
+{% for c in comments %}
+ <section class="person comment-card"><div class="comment-avatar">{{c.username[0]|upper}}</div>
+  <div class="comment-body"><b>@{{c.username}}</b>{% if c.verified %} <span class="badge">✓</span>{% endif %}
+   <p>{{c.body}}</p><small>{{c.created_at[:16].replace('T',' ')}} UTC</small></div></section>
+{% else %}<section class="panel"><p class="muted">No comments yet. Start the conversation.</p></section>{% endfor %}
+{% endblock %}

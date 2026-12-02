@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Customize SMART profile{% endblock %}
+{% block content %}
+<style>
+.owner-form{max-width:540px;margin:15px auto;background:white;color:#17213b;padding:22px;border-radius:18px}
+.owner-form h2{color:#087cff}.owner-form label{display:block;font-weight:bold;margin:17px 0 7px}
+.owner-form input[type=file],.owner-form textarea{width:100%;padding:12px;border:1px solid #dbe5f5;border-radius:12px;background:#f7faff;color:#17213b}
+.owner-form textarea{min-height:120px}.owner-form button{margin-top:18px;background:linear-gradient(110deg,#087cff,#684cff);color:white;border:0;border-radius:24px;padding:13px 22px;font-weight:bold}
+</style>
+<div class="owner-form">
+ <h2>✦ Customize your SMART profile</h2>
+ <form method="post" enctype="multipart/form-data">
+  <label>Profile banner</label>
+  <input type="file" name="banner" accept="image/jpeg,image/png,image/webp">
+  <small>Choose a JPG, PNG or WEBP cover image.</small>
+  <label>Your bio</label>
+  <textarea name="bio" maxlength="300" placeholder="Tell the SMART community about yourself...">{{ person.bio or '' }}</textarea>
+  <button type="submit">Save SMART profile</button>
+  <a href="{{ url_for('profile',username=person.username) }}">Cancel</a>
+ </form>
+</div>
+{% endblock %}

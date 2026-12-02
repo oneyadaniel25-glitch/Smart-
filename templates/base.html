@@ -200,19 +200,214 @@ h1,h2,h3{margin-top:0}
  .nav a{font-size:12px}
  .menu-items{position:fixed;right:12px;top:62px}
 }
-\n</style>
-<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<meta name="apple-mobile-web-app-title" content="SMART">\n</head>
 
-<body>
+
+/* SMART VISUAL UPGRADE */
+:root {
+ --bg:#070912;
+ --panel:#111522;
+ --line:#252e42;
+ --muted:#a6b0c4;
+ --text:#f5f7ff;
+ --blue:#087cff;
+ --soft:#1b263b;
+}
+body {
+ background:var(--bg);
+ color:var(--text);
+ transition:background .2s,color .2s;
+}
+body[data-theme="white"] {
+ --bg:#f3f5fa;
+ --panel:#ffffff;
+ --line:#e0e5ee;
+ --muted:#657087;
+ --text:#172033;
+ --soft:#edf1f8;
+ --blue:#1769e8;
+}
+body[data-theme="blue"] {
+ --bg:#06172e;
+ --panel:#0d2442;
+ --line:#1d416a;
+ --muted:#a8c2df;
+ --text:#f3f8ff;
+ --soft:#14345a;
+ --blue:#168cff;
+}
+header {
+ background:var(--bg);
+ border-color:var(--line);
+}
+.brand {
+ background:linear-gradient(100deg,#fff,#69aaff);
+ background-clip:text;
+ -webkit-background-clip:text;
+ color:transparent;
+}
+.wrap {max-width:680px}
+.panel,.post,.person {
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:17px;
+ padding:16px;
+ box-shadow:0 5px 22px #00000012;
+}
+input,textarea,select {
+ background:var(--soft)!important;
+ color:var(--text)!important;
+ border:1px solid var(--line)!important;
+ border-radius:12px!important;
+}
+input::placeholder,textarea::placeholder {color:var(--muted)}
+button,.btn {
+ background:var(--blue);
+ border-radius:12px;
+ transition:filter .2s,transform .2s;
+}
+button:active,.btn:active {transform:scale(.97)}
+.secondary {
+ background:var(--soft)!important;
+ color:var(--text)!important;
+}
+a {transition:color .2s}
+.menu-items {
+ background:var(--panel);
+ border-color:var(--line);
+ box-shadow:0 12px 35px #0005;
+}
+.menu-items a:hover {background:var(--soft)}
+.avatar {
+ background:linear-gradient(135deg,#087cff,#753bff);
+ color:white;
+ border:2px solid #65aaff;
+}
+.badge {
+ border-radius:50%;
+}
+.story img,.story video {
+ border:3px solid #087cff;
+}
+.post img,.post video {
+ border-radius:13px;
+}
+.bottom-nav {
+ background:var(--panel);
+ border-color:var(--line);
+ backdrop-filter:blur(18px);
+}
+.bottom-nav a {color:var(--muted)}
+.bottom-nav a:hover,.bottom-nav a:focus {color:var(--blue)}
+.bottom-nav a[href="/feed"],
+.bottom-nav a[href="/explore"],
+.bottom-nav a[href="/videos"],
+.bottom-nav a[href="/inbox"] {text-decoration:none}
+.flash {border-radius:12px}
+@media(max-width:650px) {
+ .topbar {padding:12px 14px}
+ .brand {font-size:25px}
+ .wrap {margin:12px auto;padding:0 10px 95px}
+ .panel,.post,.person {border-radius:15px;padding:13px}
+ .bottom-nav {
+  height:65px;
+  padding-bottom:env(safe-area-inset-bottom);
+ }
+ .bottom-nav .symbol {font-size:23px}
+ .bottom-nav a {font-size:10px}
+}
+
+
+/* SMART temporary interface cleanup */
+.music-picker,.gallery-picker,
+input[type=file],#post-preview,#story-preview,
+#post-music-results,#story-music-results {
+ display:none!important;
+}
+.bottom-nav a[href*="inbox"],
+.bottom-nav a[href*="messages"],
+.bottom-nav a[href*="conversation"] {display:none!important}
+
+
+/* SMART five-button navigation */
+.bottom-nav{display:none}
+@media(max-width:650px){
+ .bottom-nav{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  position:fixed!important;left:0;right:0;bottom:0;z-index:100;
+  height:auto!important;min-height:66px;
+  padding:7px 4px calc(7px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(110deg,#030d22,#092957,#07152f)!important;
+  border-top:1px solid #087cff!important;
+  box-shadow:0 -4px 22px #007bff44!important;
+  gap:2px!important;align-items:center!important;
+ }
+ .bottom-nav a.nav-item{
+  display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:center!important;
+  gap:3px!important;min-width:0;padding:6px 1px!important;
+  border-radius:12px;color:#dceaff!important;
+  font-size:10px!important;font-weight:750!important;
+ }
+ .bottom-nav a.nav-item .symbol{font-size:22px!important;line-height:24px;color:#13d8ff!important}
+ .bottom-nav a.nav-item:active{background:#087cff!important;color:white!important}
+ .wrap{padding-bottom:100px!important}
+}
+
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SMART">
+
+<style id="smart-navigation-upgrade">
+.bottom-nav {
+ display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ align-items:center!important;
+ gap:2px!important;
+ padding:9px 5px calc(9px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(100deg,#030d22,#092957,#07152f)!important;
+ border-top:1px solid #087cff!important;
+ box-shadow:0 -4px 22px #007bff33!important;
+}
+.bottom-nav .nav-item {
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:4px!important;
+ min-width:0!important;
+ padding:7px 2px!important;
+ border-radius:12px!important;
+ color:#dceaff!important;
+ text-decoration:none!important;
+ font-size:11px!important;
+ font-weight:700!important;
+ line-height:1.2!important;
+}
+.bottom-nav .nav-item .symbol {
+ color:#13d8ff!important;
+ font-size:23px!important;
+ line-height:1!important;
+}
+.bottom-nav .nav-item.active {
+ color:#fff!important;
+ background:linear-gradient(135deg,#0758bd,#087cff)!important;
+ box-shadow:0 0 14px #078cff88!important;
+}
+.bottom-nav .nav-item.active .symbol {color:#fff!important}
+</style>
+\n</head>
+
+<body data-theme="{{ smart_theme|default("black") }}">
 <header>
  <div class="topbar">
   <a class="brand" href="/feed">SMART</a>
   <nav class="nav">
    {% if session.get('user_id') %}
    <a href="/feed">Home</a>
-   <a href="/explore">Explore</a>
+   <a href="/explore">Search</a>
    <a href="/videos" title="Videos" aria-label="Videos">▶ Videos</a>
-   <a href="/inbox" title="Messages" aria-label="Messages">✉</a>
+   
    <a class="bell-link" href="/notifications" title="Notifications" aria-label="Notifications">
      ♡{% if unread_notifications %}<span class="notification-count">{{unread_notifications}}</span>{% endif %}
    </a>
@@ -221,6 +416,7 @@ h1,h2,h3{margin-top:0}
      <div class="menu-items">
        <a href="/post">＋ Create post</a>
        <a href="/premium">Premium</a>
+       <a href="/settings/appearance">Appearance</a>
        <a href="/profile/{{ current_username }}">Profile</a>
        <a href="/account-center">Account Center</a>
        {% if current_is_admin %}<a href="/admin">Admin</a>{% endif %}
@@ -245,12 +441,12 @@ h1,h2,h3{margin-top:0}
 </main>
 
 {% if session.get('user_id') %}
-<nav class="bottom-nav">
- <a href="/feed"><span class="symbol">⌂</span>Home</a>
- <a href="/explore"><span class="symbol">⌕</span>Explore</a>
- <a href="/videos"><span class="symbol">▶</span>Videos</a>
- <a href="/inbox"><span class="symbol">✉</span>Inbox</a>
- <a href="/profile/{{ current_username }}"><span class="symbol">◎</span>Profile</a>
+<nav class="bottom-nav" aria-label="SMART navigation">
+ <a class="nav-item" href="/feed"><span class="symbol">⌂</span><span>Home</span></a>
+ <a class="nav-item" href="/videos"><span class="symbol">▶</span><span>Videos</span></a>
+ <a class="nav-item" href="/explore"><span class="symbol">⌕</span><span>Search</span></a>
+ <a class="nav-item" href="/inbox"><span class="symbol">✉</span><span>Inbox</span></a>
+ <a class="nav-item" href="/profile/{{ current_username }}"><span class="symbol">◎</span><span>Profile</span></a>
 </nav>
 {% endif %}
 
@@ -263,7 +459,8 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-\n
+
+
 <script>
 (function () {
   const KEY = "smart_saved_accounts_v1";

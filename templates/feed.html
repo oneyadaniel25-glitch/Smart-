@@ -1,42 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Home · SMART
-<script>
-function setupGalleryPicker(inputId, previewId) {
- const input = document.getElementById(inputId);
- const preview = document.getElementById(previewId);
- if (!input || !preview) return;
-
- let oldUrl = null;
- input.addEventListener("change", () => {
-   preview.replaceChildren();
-   if (oldUrl) URL.revokeObjectURL(oldUrl);
-   oldUrl = null;
-
-   const file = input.files && input.files[0];
-   if (!file) return;
-
-   oldUrl = URL.createObjectURL(file);
-   const media = document.createElement(
-     file.type.startsWith("video/") ? "video" : "img"
-   );
-   media.src = oldUrl;
-   media.className = "gallery-preview";
-   if (media.tagName === "VIDEO") {
-     media.controls = true;
-     media.playsInline = true;
-   }
-   preview.appendChild(media);
-
-   const name = document.createElement("p");
-   name.className = "muted";
-   name.textContent = file.name;
-   preview.appendChild(name);
- });
-}
-setupGalleryPicker("story-media", "story-preview");
-setupGalleryPicker("post-media", "post-preview");
-</script>
-\n{% endblock %}
+{% block title %}Home · SMART{% endblock %}
 {% block content %}
 
 <style>
@@ -214,45 +177,21 @@ setupGalleryPicker("post-media", "post-preview");
   {% endfor %}
  </div>
 
- <form action="/story" method="post" enctype="multipart/form-data">
-  <div class="music-picker">
-   <h3>♫ Add music to your story</h3>
-   <input type="search" id="story-music-search" placeholder="Search songs or artists">
-   <button type="button" onclick="searchSmartMusic('story')">Search music</button>
-   <div id="story-music-results"></div>
-   <input type="hidden" name="music_id" id="story-music-id">
-   <input type="hidden" name="music_title" id="story-music-title">
-   <input type="hidden" name="music_artist" id="story-music-artist">
-   <p id="story-music-selected" class="muted">No song selected</p>
-  </div>
+ <form id="story-create" action="/story" method="post" enctype="multipart/form-data">
   <label class="gallery-picker">
-   ＋ Choose story photo or video from gallery
-   <input type="file" id="story-media" name="media" accept="image/*,video/*" required>
+   Choose a story photo or video
+   <input type="file" name="media" accept="image/*,video/*" required>
   </label>
-  <div id="story-preview"></div>
-  <button class="secondary" type="submit">Share story</button>
+  <button type="submit">Share story</button>
  </form>
 </section>
 
-<section class="panel">
+<section class="panel" id="post-create">
  <h2 class="create-heading">Create a post</h2>
  <form action="/post" method="post" enctype="multipart/form-data">
-  <div class="music-picker">
-   <h3>♫ Add music to your post</h3>
-   <input type="search" id="post-music-search" placeholder="Search songs or artists">
-   <button type="button" onclick="searchSmartMusic('post')">Search music</button>
-   <div id="post-music-results"></div>
-   <input type="hidden" name="music_id" id="post-music-id">
-   <input type="hidden" name="music_title" id="post-music-title">
-   <input type="hidden" name="music_artist" id="post-music-artist">
-   <p id="post-music-selected" class="muted">No song selected</p>
-  </div>
+  
   <textarea name="body" maxlength="2000" placeholder="What's happening?"></textarea>
-  <label class="gallery-picker">
-   ＋ Choose post photo or video from gallery
-   <input type="file" id="post-media" name="media" accept="image/*,video/*">
-  </label>
-  <div id="post-preview"></div>
+  <p class="muted">Share your thoughts with the SMART community.</p>
   <button type="submit">Share post</button>
  </form>
 </section>
@@ -341,7 +280,23 @@ function setupGalleryPicker(inputId, previewId) {
    preview.appendChild(name);
  });
 }
-setupGalleryPicker("story-media", "story-preview");
-setupGalleryPicker("post-media", "post-preview");
+
 </script>
-\n{% endblock %}
+\n
+<style id="smart-home-redesign">
+.stories-panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:12px 2px!important}
+.stories-title{font-size:19px;padding-left:5px}
+.story-list{gap:13px;padding:12px 4px 17px;scrollbar-width:none}
+.story-item{flex:0 0 76px}
+.story-ring,.story-add{width:70px;height:70px}
+.post-card{border-radius:18px!important;overflow:hidden!important;margin-bottom:19px!important}
+.post-header{border:0!important;padding:13px 14px!important}
+.post-avatar{width:44px;height:44px;border-radius:50%;overflow:hidden}
+.post-media{display:block;width:100%!important;max-height:75vh!important;object-fit:cover!important;border-radius:0!important}
+.post-body{padding:8px 14px!important}
+.post-actions{border-top:1px solid var(--line)!important;padding:12px!important}
+.post-actions .action-button,.post-actions .btn{border-radius:22px!important}
+#post-create{border-radius:18px!important}
+</style>
+
+{% endblock %}

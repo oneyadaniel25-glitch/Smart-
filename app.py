@@ -380,7 +380,7 @@ def feed():
               (SELECT COUNT(*) FROM likes l WHERE l.post_id=p.id) AS likes,
               EXISTS(SELECT 1 FROM likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked
             FROM posts p JOIN users u ON u.id=p.user_id
-            ORDER BY p.id DESC LIMIT 100
+            ORDER BY p.id DESC
         """, (uid,)).fetchall()
         stories = con.execute("""
             SELECT s.*,u.username,u.verified,u.profile_photo FROM stories s JOIN users u ON u.id=s.user_id
@@ -403,15 +403,17 @@ def videos():
                 OR lower(p.media) LIKE '%.webm'
                 OR lower(p.media) LIKE '%.mov'
             )
-            ORDER BY p.id DESC LIMIT 100
+            ORDER BY p.id DESC
         """, (uid,)).fetchall()
         stories = []
-    return render_template("feed.html", posts=posts, stories=stories, me=user_row(uid))
+    return render_template("videos.html", posts=posts, me=user_row(uid))
 
 
-@app.route("/post", methods=["POST"])
+@app.route("/post", methods=["GET", "POST"])
 @login_required
 def create_post():
+    if request.method == "GET":
+        return redirect(url_for("feed") + "#post-create")
     body = request.form.get("body", "").strip()[:2000]
     try:
         media = save_upload(request.files.get("media"))
@@ -485,14 +487,20 @@ def unfollow(user_id):
 @app.route("/explore")
 @login_required
 def explore():
+    query = request.args.get("q", "").strip()[:40]
+    pattern = "%" + query.lower() + "%"
     with db() as con:
         people = con.execute("""
             SELECT u.id,u.username,u.profile_photo,u.bio,u.verified,
             (SELECT COUNT(*) FROM follows f WHERE f.followed_id=u.id) followers,
             EXISTS(SELECT 1 FROM follows f WHERE f.follower_id=? AND f.followed_id=u.id) following
-            FROM users u WHERE u.id != ? ORDER BY followers DESC LIMIT 100
-        """,(session["user_id"],session["user_id"])).fetchall()
-    return render_template("explore.html", people=people)
+            FROM users u
+            WHERE u.id != ? AND (? = '' OR lower(u.username) LIKE ? OR lower(COALESCE(u.bio,'')) LIKE ?)
+            ORDER BY CASE WHEN ? != '' AND lower(u.username)=? THEN 0 ELSE 1 END,
+                     followers DESC, u.id DESC
+            LIMIT 100
+        """, (session["user_id"], session["user_id"], query, pattern, pattern, query, query)).fetchall()
+    return render_template("explore.html", people=people, query=query)
 
 
 @app.route("/edit-profile", methods=["GET", "POST"])
@@ -500,11 +508,49 @@ def explore():
 def edit_profile():
     uid = session["user_id"]
     with db() as con:
+        cols = [r["name"] for r in con.execute("PRAGMA table_info(users)").fetchall()]
+        if "banner_photo" not in cols:
+            con.execute("ALTER TABLE users ADD COLUMN banner_photo TEXT DEFAULT ''")
+
         person = con.execute(
-            "SELECT username,bio,profile_photo FROM users WHERE id=?", (uid,)
+            "SELECT username,bio,profile_photo,banner_photo FROM users WHERE id=?",
+            (uid,)
         ).fetchone()
         if not person:
             abort(404)
+
+        if person["username"] == "smartowner":
+            if request.method == "POST":
+                bio = request.form.get("bio", "").strip()[:300]
+                banner = request.files.get("banner")
+                filename = ""
+
+                if banner and banner.filename:
+                    ext = banner.filename.rsplit(".", 1)[-1].lower()
+                    if ext not in {"jpg", "jpeg", "png", "webp"}:
+                        flash("Use a JPG, PNG or WEBP banner.")
+                        return redirect(url_for("edit_profile"))
+                    try:
+                        banner.stream.seek(0)
+                        Image.open(banner.stream).verify()
+                        banner.stream.seek(0)
+                        filename = save_upload(banner)
+                    except Exception:
+                        flash("Could not read that banner image.")
+                        return redirect(url_for("edit_profile"))
+
+                if filename:
+                    con.execute(
+                        "UPDATE users SET bio=?,banner_photo=? WHERE id=?",
+                        (bio, filename, uid)
+                    )
+                else:
+                    con.execute("UPDATE users SET bio=? WHERE id=?", (bio, uid))
+
+                flash("SMART profile updated!")
+                return redirect(url_for("profile", username=person["username"]))
+
+            return render_template("owner_edit_profile.html", person=person)
 
         if request.method == "POST":
             bio = request.form.get("bio", "").strip()[:300]
@@ -512,58 +558,75 @@ def edit_profile():
             filename = ""
 
             if photo and photo.filename:
-                if len(photo.filename) > 200:
-                    flash("That filename is too long.")
-                    return redirect(url_for("edit_profile"))
-
                 ext = photo.filename.rsplit(".", 1)[-1].lower()
                 if ext not in {"jpg", "jpeg", "png", "webp"}:
-                    flash("Please upload a JPG, PNG or WEBP photo.")
+                    flash("Use a JPG, PNG or WEBP photo.")
                     return redirect(url_for("edit_profile"))
-
                 try:
                     photo.stream.seek(0)
                     Image.open(photo.stream).verify()
                     photo.stream.seek(0)
                     filename = save_upload(photo)
                 except Exception:
-                    flash("That image could not be opened. Try another photo.")
+                    flash("Could not read that profile photo.")
                     return redirect(url_for("edit_profile"))
 
             if filename:
-                con.execute(
-                    "UPDATE users SET bio=?, profile_photo=? WHERE id=?",
-                    (bio, filename, uid)
-                )
+                con.execute("UPDATE users SET bio=?,profile_photo=? WHERE id=?",
+                            (bio, filename, uid))
             else:
-                con.execute(
-                    "UPDATE users SET bio=? WHERE id=?",
-                    (bio, uid)
-                )
+                con.execute("UPDATE users SET bio=? WHERE id=?", (bio, uid))
 
             flash("Your profile has been updated!")
             return redirect(url_for("profile", username=person["username"]))
 
     return render_template("edit_profile.html", person=person)
 
-
 @app.route("/profile/<username>")
 @login_required
 def profile(username):
     with db() as con:
-        u = con.execute("SELECT id,username,bio,verified,profile_photo FROM users WHERE username=?", (username,)).fetchone()
-        if not u: abort(404)
-        posts = con.execute("SELECT * FROM posts WHERE user_id=? ORDER BY id DESC", (u["id"],)).fetchall()
-        followers = con.execute("SELECT COUNT(*) n FROM follows WHERE followed_id=?", (u["id"],)).fetchone()["n"]
-        following = con.execute("SELECT COUNT(*) n FROM follows WHERE follower_id=?", (u["id"],)).fetchone()["n"]
-        is_following = con.execute("SELECT 1 FROM follows WHERE follower_id=? AND followed_id=?",
-                                   (session["user_id"],u["id"])).fetchone()
-    return render_template("profile.html", person=u, posts=posts, followers=followers,
-                           following=following, is_following=bool(is_following), me=session["user_id"])
+        cols = [r["name"] for r in con.execute("PRAGMA table_info(users)").fetchall()]
+        if "banner_photo" not in cols:
+            con.execute("ALTER TABLE users ADD COLUMN banner_photo TEXT DEFAULT ''")
 
-@app.route("/story", methods=["POST"])
+        u = con.execute(
+            "SELECT id,username,bio,verified,profile_photo,banner_photo FROM users WHERE username=?",
+            (username,)
+        ).fetchone()
+        if not u:
+            abort(404)
+
+        posts = con.execute(
+            "SELECT * FROM posts WHERE user_id=? ORDER BY id DESC", (u["id"],)
+        ).fetchall()
+        likes_count = con.execute(
+            "SELECT COUNT(*) n FROM likes l JOIN posts p ON p.id=l.post_id WHERE p.user_id=?",
+            (u["id"],)
+        ).fetchone()["n"]
+        followers = con.execute(
+            "SELECT COUNT(*) n FROM follows WHERE followed_id=?", (u["id"],)
+        ).fetchone()["n"]
+        following = con.execute(
+            "SELECT COUNT(*) n FROM follows WHERE follower_id=?", (u["id"],)
+        ).fetchone()["n"]
+        is_following = con.execute(
+            "SELECT 1 FROM follows WHERE follower_id=? AND followed_id=?",
+            (session["user_id"], u["id"])
+        ).fetchone()
+
+    template = "owner_profile.html" if u["username"] == "smartowner" else "profile.html"
+    return render_template(
+        template, person=u, posts=posts, likes_count=likes_count,
+        followers=followers, following=following,
+        is_following=bool(is_following), me=session["user_id"]
+    )
+
+@app.route("/story", methods=["GET", "POST"])
 @login_required
 def story():
+    if request.method == "GET":
+        return redirect(url_for("feed") + "#story-create")
     try:
         media = save_upload(request.files.get("media"))
     except ValueError as e:
@@ -728,6 +791,19 @@ def save_chat_photo(file):
         raise ValueError("Only image files are allowed.")
     return save_upload(file)
 
+def save_chat_media(file):
+    if not file or not file.filename:
+        return ""
+    if "." not in file.filename:
+        raise ValueError("Choose a photo or video.")
+    ext = file.filename.rsplit(".", 1)[1].lower()
+    mime = (file.mimetype or "").lower()
+    if ext in {"png", "jpg", "jpeg", "gif", "webp"} and mime.startswith("image/"):
+        return save_upload(file)
+    if ext in {"mp4", "webm"} and mime.startswith("video/"):
+        return save_upload(file)
+    raise ValueError("Choose a JPG, PNG, WEBP, MP4 or WEBM file.")
+
 
 @app.route("/messages/<int:other_id>", methods=["GET", "POST"])
 @login_required
@@ -747,7 +823,7 @@ def conversation(other_id):
         if request.method == "POST":
             body = request.form.get("body", "").strip()[:2000]
             try:
-                media = save_chat_photo(request.files.get("photo"))
+                media = save_chat_media(request.files.get("photo"))
             except ValueError:
                 abort(400)
 
@@ -942,6 +1018,89 @@ def too_large(_):
     return redirect(url_for("feed"))
 
 init_db()
+
+
+# SMART safe upgrade: additive theme migration and settings
+_smart_theme_ready = False
+
+@app.before_request
+def smart_v2_safe_migrations():
+    global _smart_theme_ready
+    if _smart_theme_ready:
+        return
+    with db() as con:
+        additions = {
+            "users": {"theme": "TEXT DEFAULT 'black'", "email": "TEXT DEFAULT ''", "phone": "TEXT DEFAULT ''"},
+            "stories": {"music_id": "TEXT DEFAULT ''", "music_title": "TEXT DEFAULT ''", "music_artist": "TEXT DEFAULT ''"},
+            "messages": {"media": "TEXT DEFAULT ''"},
+        }
+        for table, wanted in additions.items():
+            existing = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+            for column, definition in wanted.items():
+                if column not in existing:
+                    con.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+        con.executescript("""
+        CREATE TABLE IF NOT EXISTS login_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            signed_in_at TEXT NOT NULL, device TEXT DEFAULT ''
+        );
+        CREATE TABLE IF NOT EXISTS chat_groups (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS group_members (
+            group_id INTEGER NOT NULL REFERENCES chat_groups(id) ON DELETE CASCADE,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            joined_at TEXT NOT NULL, PRIMARY KEY(group_id,user_id)
+        );
+        CREATE TABLE IF NOT EXISTS group_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            group_id INTEGER NOT NULL REFERENCES chat_groups(id) ON DELETE CASCADE,
+            sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            body TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            media TEXT DEFAULT ''
+        );
+        """)
+        group_cols = {r[1] for r in con.execute("PRAGMA table_info(group_messages)")}
+        if "media" not in group_cols:
+            con.execute("ALTER TABLE group_messages ADD COLUMN media TEXT DEFAULT ''")
+    _smart_theme_ready = True
+
+@app.context_processor
+def smart_theme_context():
+    theme = "black"
+    uid = session.get("user_id")
+    if uid:
+        try:
+            with db() as con:
+                row = con.execute("SELECT theme FROM users WHERE id=?", (uid,)).fetchone()
+                if row and row["theme"] in ("black", "white", "blue"):
+                    theme = row["theme"]
+        except Exception:
+            pass
+    return {"smart_theme": theme}
+
+@app.route("/settings/appearance", methods=["GET", "POST"])
+@login_required
+def smart_appearance_settings():
+    uid = session["user_id"]
+    if request.method == "POST":
+        theme = request.form.get("theme", "black")
+        if theme not in ("black", "white", "blue"):
+            flash("Please choose a valid theme.")
+            return redirect(url_for("smart_appearance_settings"))
+        with db() as con:
+            con.execute("UPDATE users SET theme=? WHERE id=?", (theme, uid))
+        flash("Appearance saved.")
+        return redirect(url_for("smart_appearance_settings"))
+    with db() as con:
+        row = con.execute("SELECT theme FROM users WHERE id=?", (uid,)).fetchone()
+    return render_template("smart_appearance.html",
+                           selected_theme=(row["theme"] or "black") if row else "black")
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8080)), debug=False)

@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}smartowner · SMART{% endblock %}
+{% block content %}
+<style>
+.owner-page{background:#f5f8ff;color:#14213b;margin:-12px -12px 0;min-height:85vh;overflow:hidden}
+.owner-cover{height:175px;position:relative;background:linear-gradient(125deg,#07142e,#123f83,#087cff,#20d8e8)}
+.owner-cover img{width:100%;height:100%;object-fit:cover}
+.owner-cover a{position:absolute;right:14px;top:13px;background:#071a37;color:white;padding:9px 13px;border-radius:20px;text-decoration:none}
+.owner-head{padding:0 20px 18px;background:white}
+.owner-avatar-row{display:flex;justify-content:space-between;align-items:end;margin-top:-47px;position:relative}
+.owner-avatar{width:105px;height:105px;border:5px solid white;border-radius:50%;background:linear-gradient(135deg,#087cff,#15d8e8);display:grid;place-items:center;color:white;font-size:42px;font-weight:900;overflow:hidden}
+.owner-avatar img{width:100%;height:100%;object-fit:cover}
+.owner-edit{background:linear-gradient(110deg,#087cff,#684cff);color:white;border-radius:24px;padding:11px 18px;text-decoration:none;font-weight:bold}
+.owner-name{font-size:27px;font-weight:900;margin-top:12px}
+.owner-handle{color:#8290a9;margin-top:3px}
+.owner-tick{display:inline-grid;place-items:center;background:#087cff;color:white;border-radius:50%;width:21px;height:21px;font-size:14px;margin-left:5px}
+.owner-stats{display:flex;gap:30px;margin:19px 0}
+.owner-stats b{display:block;font-size:21px}
+.owner-stats span{color:#8793a8;font-size:13px}
+.owner-bio{padding:13px 15px;border-radius:13px;background:#f0f5ff;color:#34425d;margin:12px 0}
+.owner-tabs{display:flex;justify-content:space-around;background:white;border-bottom:1px solid #e5eaf3}
+.owner-tabs span{padding:16px 8px;color:#8793a8}
+.owner-tabs .active{color:#087cff;border-bottom:3px solid #087cff}
+.owner-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:3px}
+.owner-post{aspect-ratio:3/4;background:linear-gradient(135deg,#dceaff,#e7e1ff);overflow:hidden}
+.owner-post img,.owner-post video{width:100%;height:100%;object-fit:cover}
+.owner-words{padding:9px;font-size:13px;overflow-wrap:anywhere}
+.owner-empty{grid-column:1/-1;text-align:center;padding:50px 15px;color:#8190a7}
+
+/* SMART OWNER COLOUR RESTORE */
+.owner-page {
+ background:linear-gradient(145deg,#061329,#092b59 48%,#07172f)!important;
+ color:#f5f9ff!important;
+ padding-bottom:25px;
+}
+.owner-cover {
+ background:linear-gradient(120deg,#061329,#075be8,#08cce8,#3824a8)!important;
+ border-bottom:3px solid #13c9ff;
+}
+.owner-head {
+ background:linear-gradient(145deg,#0b1d3a,#102e59)!important;
+ color:#fff!important;
+ border-bottom:1px solid #167bdb;
+}
+.owner-name {color:#fff!important}
+.owner-handle,.owner-stats span {color:#a9c8f5!important}
+.owner-stats b {color:#20caff!important}
+.owner-bio {
+ background:linear-gradient(110deg,#0755b9,#087fce,#173d91)!important;
+ color:#fff!important;
+ border:1px solid #35caff;
+ border-radius:16px;
+ padding:14px!important;
+}
+.owner-tabs {
+ background:#081a35!important;
+ border-top:1px solid #087cff;
+ border-bottom:1px solid #087cff;
+}
+.owner-tabs a {color:#b8d9ff!important}
+.owner-tabs a.active {color:#22d5ff!important}
+.owner-grid {background:#061329!important}
+.owner-post {
+ background:linear-gradient(135deg,#075be8,#12c9e8,#3824a8)!important;
+}
+.owner-empty {color:#b8d9ff!important}
+
+
+
+/* COMPLETE SMART OWNER TYPOGRAPHY */
+.owner-page,.owner-page * {box-sizing:border-box}
+.owner-page {color:#f7fbff!important}
+.owner-page h1,.owner-page h2,.owner-page h3,
+.owner-page .owner-name {color:#fff!important;font-weight:900!important}
+.owner-page .owner-handle {color:#c4dcff!important;font-weight:600}
+.owner-page .owner-stats b {color:#28d9ff!important;font-weight:900}
+.owner-page .owner-stats span {color:#d5e7ff!important}
+.owner-page .owner-bio {color:#fff!important;font-weight:600;line-height:1.6}
+.owner-page .owner-tabs {background:#06152d!important}
+.owner-page .owner-tabs a {
+ color:#e0edff!important;font-weight:700!important;
+ text-decoration:none!important;
+}
+.owner-page .owner-tabs a.active,
+.owner-page .owner-tabs a[aria-current="page"] {
+ color:#22d8ff!important;
+ border-bottom:3px solid #16caff!important;
+}
+.owner-page .owner-words {color:#fff!important;background:#102c53!important}
+.owner-page .owner-empty {color:#c8ddff!important}
+.owner-page button,.owner-page .owner-edit {
+ color:#fff!important;font-weight:800!important;
+}
+body.smart-owner-view header {
+ background:#071a35!important;color:#fff!important;
+ border-bottom:1px solid #087cff!important;
+}
+body.smart-owner-view header a,
+body.smart-owner-view header button {
+ color:#fff!important;
+}
+body.smart-owner-view .bottom-nav {
+ background:#071a35!important;
+ border-top:1px solid #087cff!important;
+}
+body.smart-owner-view .bottom-nav a {
+ color:#e5f2ff!important;font-weight:700!important;
+}
+body.smart-owner-view .bottom-nav .symbol {
+ color:#24cfff!important;
+}
+
+
+
+/* FULL SMART OWNER DESIGN */
+body.smart-owner-view header,
+body.smart-owner-view header nav {
+ background:linear-gradient(100deg,#030d22,#092957,#07152f)!important;
+ color:#fff!important;
+ border-color:#087cff!important;
+ box-shadow:0 3px 18px #007bff55!important;
+}
+body.smart-owner-view header *,
+body.smart-owner-view header a,
+body.smart-owner-view header button {
+ color:#fff!important;
+ opacity:1!important;
+}
+body.smart-owner-view header a,
+body.smart-owner-view header .brand,
+body.smart-owner-view header .logo {
+ text-shadow:0 0 12px #00cfff!important;
+ font-weight:900!important;
+}
+body.smart-owner-view .bottom-nav {
+ background:linear-gradient(100deg,#030d22,#092957,#07152f)!important;
+ border-top:2px solid #087cff!important;
+ box-shadow:0 -4px 20px #007bff55!important;
+}
+body.smart-owner-view .bottom-nav a {
+ color:#eaf6ff!important;
+ font-weight:800!important;
+ opacity:1!important;
+}
+body.smart-owner-view .bottom-nav .symbol {
+ color:#13d8ff!important;
+ text-shadow:0 0 12px #008cff!important;
+}
+body.smart-owner-view .owner-page {
+ background:#030d22!important;
+ color:#fff!important;
+}
+body.smart-owner-view .owner-page .owner-head {
+ background:linear-gradient(145deg,#06152e,#0b2b55)!important;
+ color:#fff!important;
+}
+body.smart-owner-view .owner-page .owner-name,
+body.smart-owner-view .owner-page h1,
+body.smart-owner-view .owner-page h2 {
+ color:#fff!important;
+ text-shadow:0 0 12px #087cff55;
+}
+body.smart-owner-view .owner-page .owner-handle,
+body.smart-owner-view .owner-page .owner-stats span {
+ color:#c5e4ff!important;
+}
+body.smart-owner-view .owner-page .owner-stats b {
+ color:#19dcff!important;
+ text-shadow:0 0 10px #008cff88;
+}
+body.smart-owner-view .owner-page .owner-tabs {
+ background:#04132b!important;
+ border-top:1px solid #087cff!important;
+ border-bottom:1px solid #087cff!important;
+}
+body.smart-owner-view .owner-page .owner-tabs a {
+ color:#eaf6ff!important;
+ font-weight:800!important;
+}
+body.smart-owner-view .owner-page .owner-tabs a.active {
+ color:#17dcff!important;
+ border-bottom:3px solid #17dcff!important;
+}
+body.smart-owner-view .owner-page .owner-words {
+ color:#fff!important;
+ background:#102e59!important;
+}
+body.smart-owner-view .owner-page .owner-bio {
+ color:#fff!important;
+ background:linear-gradient(110deg,#064eaa,#087bc9,#28218b)!important;
+ border:1px solid #20caff!important;
+}
+
+</style>
+<script>document.body.classList.add('smart-owner-view');</script>
+<div class="owner-page">
+ <div class="owner-cover">
+  {% if person.banner_photo %}<img src="{{ url_for('static',filename='uploads/' ~ person.banner_photo) }}" alt="SMART banner">{% endif %}
+  {% if person.id == me %}<a href="{{ url_for('edit_profile') }}">✎ Edit banner</a>{% endif %}
+ </div>
+ <div class="owner-head">
+  <div class="owner-avatar-row">
+   <div class="owner-avatar">{% if person.profile_photo %}<img src="{{ url_for('static',filename='uploads/' ~ person.profile_photo) }}">{% else %}S{% endif %}</div>
+   {% if person.id == me %}<a class="owner-edit" href="{{ url_for('edit_profile') }}">Edit profile</a>{% endif %}
+  </div>
+  <div class="owner-name">smartowner {% if person.verified %}<span class="owner-tick">✓</span>{% endif %}</div>
+  <div class="owner-handle">@smartowner · SMART founder</div>
+  <div class="owner-stats">
+   <div><b>{{ following }}</b><span>Following</span></div>
+   <div><b>{{ followers }}</b><span>Followers</span></div>
+   <div><b>{{ likes_count }}</b><span>Likes</span></div>
+  </div>
+  <div class="owner-bio">{{ person.bio or 'Welcome to SMART Social 🚀' }}</div>
+ </div>
+ <div class="owner-tabs"><span class="active">▦ Posts</span><span>♡ Liked</span><span>▣ Media</span></div>
+ <div class="owner-grid">
+ {% for p in posts %}
+  <div class="owner-post">
+   {% if p.media %}
+    {% if p.media.rsplit('.',1)[-1].lower() in ['mp4','webm'] %}<video muted playsinline controls preload="metadata" src="{{ url_for('static',filename='uploads/' ~ p.media) }}"></video>
+    {% else %}<img loading="lazy" src="{{ url_for('static',filename='uploads/' ~ p.media) }}">{% endif %}
+   {% else %}<div class="owner-words">{{ p.body }}</div>{% endif %}
+  </div>
+ {% else %}<div class="owner-empty">Your SMART posts will appear here.</div>{% endfor %}
+ </div>
+</div>
+{% endblock %}

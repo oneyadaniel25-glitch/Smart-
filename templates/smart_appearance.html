@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Appearance · SMART{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Appearance</h1>
+  <p class="muted">Choose how SMART looks on your device.</p>
+  <form method="post">
+    <label for="theme">Theme</label>
+    <select id="theme" name="theme">
+      <option value="black" {% if selected_theme == 'black' %}selected{% endif %}>Black</option>
+      <option value="white" {% if selected_theme == 'white' %}selected{% endif %}>White</option>
+      <option value="blue" {% if selected_theme == 'blue' %}selected{% endif %}>Blue</option>
+    </select>
+    <button type="submit">Save appearance</button>
+  </form>
+</section>
+{% endblock %}
